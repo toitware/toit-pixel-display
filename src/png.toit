@@ -99,6 +99,10 @@ class Png extends CustomElement:
   Causes the palette of the PNG to be ignored, and all pixels will
     be drawn with the given color.  Alpha (transparency) will be
     unchanged.
+  The color is one that can be used on the display, like the colors of other
+    elements.  On displays that don't use RGB colors, values that aren't
+    colors of the display are taken as RGB values, and the nearest color
+    is used.
   */
   color= value/int? -> none:
     invalidate-palette-transformer
@@ -151,21 +155,29 @@ class Png extends CustomElement:
           --need-gray-palette=canvas.gray-scale: | y-from/int y-to/int bits-per-pixel/int pixels/ByteArray line-stride/int palette/ByteArray alpha-palette/ByteArray |
         if palette-transformer_:
           if palette != last-palette_ or alpha-palette != last-alpha-palette_:
-            if last-transformed-alpha-palette_ == null or
+            if last-transformed-palette_ == null or
                 last-transformed-palette_.size != palette.size:
               last-transformed-palette_ = ByteArray palette.size
             if last-transformed-alpha-palette_ == null or
-                last-transformed-alpha-palette_.size != palette.size:
-              last-transformed-alpha-palette_ = ByteArray palette.size
+                last-transformed-alpha-palette_.size != alpha-palette.size:
+              last-transformed-alpha-palette_ = ByteArray alpha-palette.size
           if palette-transformer-buffer_ == null:
             palette-transformer-buffer_ = ByteArray 4
-          (palette.size / 3).repeat: | i |
+          transformer := palette-transformer_
+          if transformer is SingleColorPaletteTransformer_:
+            (transformer as SingleColorPaletteTransformer_).set-rgb_ canvas
+          // The last entry of a gray-scale palette has only one byte.
+          entries := min alpha-palette.size ((palette.size + 2) / 3)
+          entries.repeat: | i |
             3.repeat:
-              palette-transformer-buffer_[it] = palette[i * 3 + it]
+              index := i * 3 + it
+              palette-transformer-buffer_[it] = index < palette.size ? palette[index] : 0
             palette-transformer-buffer_[3] = alpha-palette[i]
-            palette-transformer_.transform palette-transformer-buffer_
+            transformer.transform palette-transformer-buffer_
             3.repeat:
-              last-transformed-palette_[i * 3 + it] = palette-transformer-buffer_[it]
+              index := i * 3 + it
+              if index < palette.size:
+                last-transformed-palette_[index] = palette-transformer-buffer_[it]
             last-transformed-alpha-palette_[i] = palette-transformer-buffer_[3]
           palette = last-transformed-palette_
           alpha-palette = last-transformed-alpha-palette_
@@ -201,9 +213,15 @@ interface PaletteTransformer:
 
 class SingleColorPaletteTransformer_ implements PaletteTransformer:
   color_/int
+  rgb_/int := 0
+
   constructor .color_:
 
+  /// Sets the RGB value that the $canvas draws in the color of this instance.
+  set-rgb_ canvas/Canvas -> none:
+    rgb_ = canvas.color-to-rgb_ color_
+
   transform rgba/ByteArray -> none:
-    rgba[0] = color_ >> 16
-    rgba[1] = color_ >> 8
-    rgba[2] = color_
+    rgba[0] = rgb_ >> 16
+    rgba[1] = rgb_ >> 8
+    rgba[2] = rgb_

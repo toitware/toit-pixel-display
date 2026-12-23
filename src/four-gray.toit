@@ -46,6 +46,9 @@ class Canvas_ extends two-bit.Canvas_:
 
   static NEAREST-TABLE_ ::= #[BLACK, DARK-GRAY, LIGHT-GRAY, WHITE]
 
+  color-to-rgb_ color/int -> int:
+    return WHITE <= color <= BLACK ? (BLACK - color) * 0x55_55_55 : color
+
   // Convert from a PNG color (0 = black, 255 = white) to a 2-bit 4-gray color.
   nearest-color_ palette/ByteArray offset/int -> int:
     return NEAREST-TABLE_[palette[offset] >> 6]

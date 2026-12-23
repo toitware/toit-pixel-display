@@ -71,6 +71,11 @@ class Canvas_ extends Canvas:
     transform.xyo x y orientation: | x2 y2 o2 |
       bitmap-draw-text x2 y2 color o2 text font pixels_ width_
 
+  color-to-rgb_ color/int -> int:
+    if color == WHITE: return 0xff_ff_ff
+    if color == BLACK: return 0
+    return color
+
   // Convert from a PNG color (0 = black, 255 = white) to white or black.
   nearest-color_ palette/ByteArray offset/int -> int:
     return palette[offset] < 128 ? BLACK : WHITE

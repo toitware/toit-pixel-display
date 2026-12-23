@@ -908,6 +908,14 @@ abstract class Canvas:
   */
   abstract make-alpha-map --padding/int=0 -> Canvas
 
+  /**
+  Converts a color of this canvas to an RGB value, like the ones in palettes.
+  Drawing with a palette that contains the returned value gives the $color.
+  Values that aren't colors of this canvas are returned unchanged.
+  */
+  color-to-rgb_ color/int -> int:
+    return color
+
   /// Result from $bounds-analysis: The area and the canvas are disjoint.
   static DISJOINT           ::= 0
   /// Result from $bounds-analysis: The area is a subset of the canvas.
