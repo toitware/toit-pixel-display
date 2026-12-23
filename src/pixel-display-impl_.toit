@@ -997,6 +997,22 @@ abstract class Canvas:
   abstract rectangle x/int y/int --w/int --h/int --color/int -> none
 
   /**
+  Draws the rectangle that a bitmap of size $w, $h covers if it is drawn at
+    $x, $y with the given $orientation.
+  */
+  oriented-rectangle_ x/int y/int orientation/int --w/int --h/int --color/int -> none:
+    if orientation == ORIENTATION-90 or orientation == ORIENTATION-180:
+      // The bitmap extends upwards.
+      y -= orientation == ORIENTATION-90 ? w : h
+    if orientation == ORIENTATION-180 or orientation == ORIENTATION-270:
+      // The bitmap extends to the left.
+      x -= orientation == ORIENTATION-180 ? w : h
+    if orientation == ORIENTATION-90 or orientation == ORIENTATION-270:
+      rectangle x y --w=h --h=w --color=color
+    else:
+      rectangle x y --w=w --h=h --color=color
+
+  /**
   Draws the given text on the canvas in the given color.
   The background of the text is not drawn, that is, it is transparent.
   The text is automatically clipped to the area of the canvas

@@ -66,7 +66,7 @@ abstract class OneByteCanvas_ extends Canvas:
       if zero-alpha == 0xff:  // If the zeros in the bitmap are drawn (opaque).
         h := (pixels.size + source-line-stride - source-byte-width ) / source-line-stride
         // Draw the zeros.
-        rectangle x y --w=source-width --h=h --color=palette[0]
+        oriented-rectangle_ x y orientation --w=source-width --h=h --color=palette[0]
       // Draw the ones.
       transform.xyo x y orientation: | x2 y2 o2 |
         bitmap-draw-bitmap x2 y2
@@ -92,7 +92,7 @@ abstract class OneByteCanvas_ extends Canvas:
         --destination = bytemap
         --destination-width = source-width
         --bytewise
-    transform.xyo x y 0: | x2 y2 o2 |
+    transform.xyo x y orientation: | x2 y2 o2 |
       bitmap-draw-bytemap x2 y2
           --alpha = alpha
           --orientation = o2

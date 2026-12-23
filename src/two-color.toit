@@ -92,7 +92,7 @@ class Canvas_ extends Canvas:
       if zero-alpha == 0xff:
         h := (pixels.size + source-line-stride - source-byte-width ) / source-line-stride
         // Draw the zeros.
-        rectangle x y --w=source-width --h=h --color=(nearest-color_ palette 0)
+        oriented-rectangle_ x y orientation --w=source-width --h=h --color=(nearest-color_ palette 0)
       // Draw the ones.
       transform.xyo x y orientation: | x2 y2 o2 |
         color := nearest-color_ palette 3
