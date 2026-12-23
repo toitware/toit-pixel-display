@@ -46,7 +46,7 @@ class MultipleBackgrounds implements Background:
   list_/List
 
   constructor .list_:
-    list_.do: if list_ is not Background: throw "INVALID_ARGUMENT"
+    list_.do: Background.check-valid it
 
   draw canvas/Canvas x/int y/int w/int h/int --autoclipped/bool -> none:
     list_.do:
@@ -391,6 +391,8 @@ class ShadowRoundedCornerBorder extends RoundedCornerBorder:
 
     // Create a bitmap to describe the frame's extent.  It needs to be padded
     // relative to the canvas size so we can use the Gaussian blur.
+    // One-bit maps can't be blurred.
+    blur-radius := canvas.supports-8-bit ? blur-radius_ : 0
     transparency-map := canvas.make-alpha-map --padding=(blur-radius * 2)
     transparency-map.transform = (canvas.transform.invert.translate -blur-radius -blur-radius).invert
 
