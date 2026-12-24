@@ -104,6 +104,7 @@ abstract class Element implements Window:
       element.change-tracker = null
 
   remove-all -> none:
+    if not children: return
     children.do:
       it.invalidate
       it.change-tracker = null
@@ -607,7 +608,7 @@ class ClippingDiv_ extends Div:
   /**
   Calls the block with x, y, w, h, which includes the decoration.
   */
-  extent --x=x_ --y=y_ --w=w_ --h=h_ [block] -> none:
+  extent --x=(x_ or 0) --y=(y_ or 0) --w=w_ --h=h_ [block] -> none:
     if border_:
       border_.invalidation-area x y w h block
     else:
@@ -616,8 +617,8 @@ class ClippingDiv_ extends Div:
   /**
   Invalidates the whole window including the decoration.
   */
-  invalidate --x=x_ --y=y_ --w=w_ --h=h_ -> none:
-    if change-tracker and x and y and w and h:
+  invalidate --x=(x_ or 0) --y=(y_ or 0) --w=w_ --h=h_ -> none:
+    if change-tracker and w and h:
       extent --x=x --y=y --w=w --h=h: | outer-x outer-y outer-w outer-h |
         change-tracker.child-invalidated outer-x outer-y outer-w outer-h
 
@@ -657,12 +658,15 @@ class ClippingDiv_ extends Div:
 
   // After the textures under us have drawn themselves, we draw on top.
   draw canvas/Canvas -> none:
+    // Without a size there is nothing that could be clipped.
+    if not (w_ and h_): return
+
     // If we are outside the window and the decorations, there is nothing to do.
     extent: | x2 y2 w2 h2 |
       if (canvas.bounds-analysis x2 y2 w2 h2) == Canvas.DISJOINT: return
 
     old-transform := canvas.transform
-    canvas.transform = old-transform.translate x_ y_
+    canvas.transform = old-transform.translate (x_ or 0) (y_ or 0)
 
     content-opacity := content-map canvas
 

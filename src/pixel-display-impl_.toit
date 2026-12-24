@@ -377,7 +377,7 @@ abstract class PixelDisplay implements Window:
     speed_ = speed
     if speed < 10 or driver_.flags & FLAG-PARTIAL-UPDATES == 0:
       draw-entire-display_
-      if dirty_: bitmap-zap dirty_ CLEAN_
+      if dirty_: all-is-clean_
       return
 
     // Send data for the whole screen, even if only part of it changed.
@@ -388,8 +388,9 @@ abstract class PixelDisplay implements Window:
     try:
       refresh-dimensions ::= [driver_.width, 0, driver_.height, 0]
       update-frame-buffer false refresh-dimensions
-      refresh_ refresh-dimensions[0] refresh-dimensions[2] refresh-dimensions[1] refresh-dimensions[3]
-      refreshed = true
+      if refresh-dimensions[0] < refresh-dimensions[1]:
+        refresh_ refresh-dimensions[0] refresh-dimensions[2] refresh-dimensions[1] refresh-dimensions[3]
+        refreshed = true
     finally:
       if not refreshed: refresh_ 0 0 0 0
 
@@ -416,6 +417,10 @@ abstract class PixelDisplay implements Window:
         clean-rect_ l t r b
       else:
         redraw-rect_ l t r b
+      if l < refresh-dimensions[0]: refresh-dimensions[0] = l
+      if r > refresh-dimensions[1]: refresh-dimensions[1] = r
+      if t < refresh-dimensions[2]: refresh-dimensions[2] = t
+      if b > refresh-dimensions[3]: refresh-dimensions[3] = b
 
     // Perhaps we can do it all with one canvas.
     l := round-down (max 0 dirty-left_) x-rounding_
@@ -515,10 +520,6 @@ abstract class PixelDisplay implements Window:
         dirty-top = max dirty-top (round-down (max 0 dirty-top_) y-rounding_)
         dirty-bottom = min dirty-bottom (round-up (min driver_.height dirty-bottom_) y-rounding_)
         if dirty-left <= dirty-right and dirty-top <= dirty-bottom:
-          if dirty-top < refresh-dimensions[2]: refresh-dimensions[2] = dirty-top
-          if dirty-bottom > refresh-dimensions[3]: refresh-dimensions[3] = dirty-bottom
-          if dirty-left < refresh-dimensions[0]: refresh-dimensions[0] = dirty-left
-          if dirty-right > refresh-dimensions[1]: refresh-dimensions[1] = dirty-right
           redraw.call dirty-left dirty-top dirty-right dirty-bottom
 
   redraw-rect_ left/int top/int right/int bottom/int -> none:
