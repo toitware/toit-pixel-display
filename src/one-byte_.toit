@@ -31,6 +31,9 @@ abstract class OneByteCanvas_ extends Canvas:
   get-pixel_ x y:
     return pixels_[x + width_ * y]
 
+  color-to-rgb_ color/int -> int:
+    return 0 <= color <= 0xff ? color * 0x01_01_01 : color
+
   make-alpha-map --padding/int=0 -> gray-scale_.Canvas_:
     result := gray-scale_.Canvas_ (width_ + padding) (height_ + padding)
     result.transform=transform

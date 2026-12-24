@@ -39,6 +39,12 @@ class Canvas_ extends two-bit.Canvas_:
     result.transform = transform
     return result
 
+  color-to-rgb_ color/int -> int:
+    if color == WHITE: return 0xff_ff_ff
+    if color == BLACK: return 0
+    if color == RED: return 0xff_00_00
+    return color
+
   // Convert from a PNG color (0 = black, 255 = white) to a 2-bit
   // red-white-black color.
   nearest-color_ palette/ByteArray offset/int -> int:
