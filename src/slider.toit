@@ -90,7 +90,7 @@ class Slider extends CustomElement:
   thumb-max: return thumb-max_ or (horizontal_ ? w : h)
 
   recalculate_ -> none:
-    if not (min_ and max_ and value_ and h): return
+    if not (min_ and max_ and value_ and w and h): return
     if (min_ == max_): return
     value_ = max value_ min_
     value_ = min value_ max_
@@ -100,11 +100,11 @@ class Slider extends CustomElement:
       top := max old-boundary boundary_
       bottom := min old-boundary boundary_
       if horizontal_:
-        invalidate
+        if x: invalidate
             --x = x + (inverted_ ? w - top : bottom)
             --w = top - bottom
       else:
-        invalidate
+        if y: invalidate
             --y = y + (inverted_ ? bottom : h - top)
             --h = top - bottom
 
@@ -151,15 +151,15 @@ class Slider extends CustomElement:
         hi-top = h - boundary_
 
     // We can ignore the clipping of either the left-right edges or the
-    // top-bottom edges because this is a subclass of Div.clipping, so
-    // that clipping is already handled.
+    // top-bottom edges, because the backgrounds are drawn without autoclipping,
+    // so they stay inside the slider.
     lo-canvas := canvas.subcanvas lo-left lo-top lo-width lo-height --ignore-x=(not horizontal_) --ignore-y=horizontal_
     hi-canvas := canvas.subcanvas hi-left hi-top hi-width hi-height --ignore-x=(not horizontal_) --ignore-y=horizontal_
 
     if lo-canvas and hi-canvas:
       // We have two canvases that autoclip, so we don't need to composit.
-      if background-lo_: background-lo_.draw lo-canvas 0 0 w h --autoclipped
-      if background-hi_: background-hi_.draw hi-canvas 0 0 w h --autoclipped
+      Background.draw background-lo_ lo-canvas 0 0 w h --no-autoclipped
+      Background.draw background-hi_ hi-canvas 0 0 w h --no-autoclipped
       return
 
     lo-alpha := background-lo_ ? canvas.make-alpha-map : Canvas.ALL-TRANSPARENT
